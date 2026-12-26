@@ -81,6 +81,21 @@
       "version": "27.2.1"
     },
     {
+      "build": "24B156",
+      "device": "iPhone16,2",
+      "kernel_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "kernel_uuid": "UNKNOWN-16-2",
+      "lara_completeness": {
+        "covered": 68,
+        "total": 68
+      },
+      "lara_missing": [],
+      "lara_profile": "lara/iphone16,2-24b156.json",
+      "offset_count": 190,
+      "profile": "lara/iphone16,2-24b156.json",
+      "version": "27.2.1"
+    },
+    {
       "build": "24C69",
       "device": "iPhone17,5",
       "kernel_sha256": "1fa9ea4ccb4fe4f058e2222f154c189fd753fd6adeb2dc889e18581d24786224",
