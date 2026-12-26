@@ -12,6 +12,9 @@ Resources/*
 __pycache__/
 *.pyc
 
+# Kernelcache intermediate files (CI fetches fresh)
+kernelcache/
+
 # macOS
 .DS_Store
 

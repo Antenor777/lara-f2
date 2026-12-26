@@ -30,6 +30,11 @@ jobs:
       - name: install ldid
         run: brew install ldid
 
+      - name: fetch kernelcache (iPhone16,2 / 24B156)
+        run: |
+          chmod +x scripts/fetch_kernelcache.sh
+          ./scripts/fetch_kernelcache.sh
+
       - name: build
         run: |
           chmod +x scripts/build_ipa.sh

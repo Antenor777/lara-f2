@@ -31,6 +31,15 @@ cp -R "$APP_PATH" "$PWD/build/Payload/"
 
 plutil -replace UIFileSharingEnabled -bool YES "$PWD/build/Payload/lara.app/Info.plist"
 
+KC_FILE="kernelcache/kernelcache_24B156"
+if [ -f "$KC_FILE" ]; then
+  echo "[*] Bundling kernelcache into app..."
+  cp "$KC_FILE" "$PWD/build/Payload/lara.app/kernelcache_24B156"
+elif [ -f "kernelcache/kernelcache.macho" ]; then
+  echo "[*] Bundling kernelcache.macho as kernelcache_24B156..."
+  cp "kernelcache/kernelcache.macho" "$PWD/build/Payload/lara.app/kernelcache_24B156"
+fi
+
 if ! command -v ldid >/dev/null 2>&1; then
   echo "ERROR: ldid not installed. Install with: brew install ldid" >&2
   exit 1

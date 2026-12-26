@@ -36,10 +36,12 @@ func isunsupported() -> Bool {
         return true
     }
     
-    // libkrw research port: iPhone17,5 on iOS 27.0 (24A435) only.
+    // lara-f2 port: iPhone16,2 (15 Pro Max) + iPhone17,5 on iOS 27.0–27.2.x
     if v.majorVersion == 27 {
-        if devicemachine() != "iPhone17,5" { return true }
-        if v.minorVersion != 0 || v.patchVersion != 0 { return true }
+        let machine = devicemachine()
+        let allowed = ["iPhone16,2", "iPhone17,5"]
+        if !allowed.contains(machine) { return true }
+        if v.minorVersion > 2 { return true }
     }
     
     if v.majorVersion > 27 {
