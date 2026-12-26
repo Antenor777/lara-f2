@@ -10,7 +10,7 @@ echo
 xcodebuild \
   -project lara.xcodeproj \
   -scheme lara \
-  -configuration Debug \
+  -configuration Release \
   -sdk iphoneos \
   -arch arm64e \
   CODE_SIGNING_ALLOWED=NO \
@@ -36,6 +36,13 @@ if ! command -v ldid >/dev/null 2>&1; then
   exit 1
 fi
 ldid -SConfig/lara.entitlements "$PWD/build/Payload/lara.app/lara"
+
+for dylib in "$PWD/build/Payload/lara.app/Frameworks"/*.dylib; do
+  [ -f "$dylib" ] && ldid -S "$dylib"
+done
+
+ldid -SConfig/lara.entitlements "$PWD/build/Payload/lara.app"
+
 (cd "$PWD/build" && /usr/bin/zip -qry lara.ipa Payload)
 
 echo
