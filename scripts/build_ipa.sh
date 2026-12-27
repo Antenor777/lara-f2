@@ -1,12 +1,20 @@
 #!/bin/bash
 set -euo pipefail
 
+UPSTREAM_IPA_URL="https://github.com/Ping-2o/lara-f2/releases/download/v1.0.11/lara-f2.ipa"
+
 rm -rf build/
 mkdir -p build
 
-echo "Build Started!"
-echo
+echo "[*] Downloading upstream v1.0.11 IPA (known working base)..."
+curl -sL "$UPSTREAM_IPA_URL" -o build/upstream.ipa
+ls -la build/upstream.ipa
 
+echo "[*] Extracting upstream IPA..."
+mkdir -p build/base
+unzip -qo build/upstream.ipa -d build/base
+
+echo "[*] Building modified binary..."
 xcodebuild \
   -project lara.xcodeproj \
   -scheme lara \
@@ -19,36 +27,34 @@ xcodebuild \
   CODE_SIGN_ENTITLEMENTS="" \
   CODE_SIGNING_ALLOWED="NO" 2>&1 | xcpretty
 
-APP_PATH="$PWD/build/DerivedData/Build/Products/Debug-iphoneos/lara.app"
-if [ ! -d "$APP_PATH" ]; then
-  echo "Missing app at $APP_PATH"
+NEW_BIN="$PWD/build/DerivedData/Build/Products/Debug-iphoneos/lara.app/lara"
+if [ ! -f "$NEW_BIN" ]; then
+  echo "ERROR: binary not found at $NEW_BIN" >&2
   exit 1
 fi
 
-rm -rf "$PWD/build/Payload"
-mkdir -p "$PWD/build/Payload"
-cp -R "$APP_PATH" "$PWD/build/Payload/"
+echo "[*] New binary: $(wc -c < "$NEW_BIN") bytes"
+echo "[*] Upstream binary: $(wc -c < build/base/Payload/lara.app/lara) bytes"
 
-codesign --remove "$PWD/build/Payload/lara.app" 2>/dev/null || true
-rm -rf "$PWD/build/Payload/lara.app/_CodeSignature"
-rm -rf "$PWD/build/Payload/lara.app/embedded.mobileprovision"
+echo "[*] Swapping binary in upstream bundle..."
+cp "$NEW_BIN" build/base/Payload/lara.app/lara
 
-plutil -replace UIFileSharingEnabled -bool YES "$PWD/build/Payload/lara.app/Info.plist"
+echo "[*] Removing old code signatures..."
+codesign --remove build/base/Payload/lara.app/lara 2>/dev/null || true
+rm -rf build/base/Payload/lara.app/_CodeSignature
+rm -f build/base/Payload/lara.app/embedded.mobileprovision
 
+echo "[*] Pseudo-signing with ldid..."
 if ! command -v ldid >/dev/null 2>&1; then
-  echo "ERROR: ldid not installed. Install with: brew install ldid" >&2
+  echo "ERROR: ldid not found" >&2
   exit 1
 fi
+ldid -SConfig/lara.entitlements build/base/Payload/lara.app/lara
 
-for dylib in "$PWD/build/Payload/lara.app/Frameworks"/*.dylib; do
-  [ -f "$dylib" ] && ldid -S "$dylib"
-done
-
-ldid -SConfig/lara.entitlements "$PWD/build/Payload/lara.app/lara"
-
-(cd "$PWD/build" && /usr/bin/zip -vr lara.ipa Payload)
+echo "[*] Zipping final IPA..."
+(cd build/base && zip -qr ../lara.ipa Payload)
 
 echo
-echo "build successful!"
-echo "ipa at: build/lara.ipa"
+echo "[*] DONE: build/lara.ipa"
+ls -la build/lara.ipa
 exit 0
