@@ -15,24 +15,25 @@ echo "[*] Extracting upstream IPA..."
 mkdir -p build/base
 unzip -qo build/upstream.ipa -d build/base
 
-echo "[*] Building modified binary (no xcpretty)..."
+echo "[*] Building modified binary..."
 xcodebuild \
   -project lara.xcodeproj \
   -scheme lara \
-  -configuration Debug \
+  -configuration Release \
   -derivedDataPath "$PWD/build/DerivedData" \
   -destination 'generic/platform=iOS' \
   clean build \
   CODE_SIGN_IDENTITY="" \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_ENTITLEMENTS="" \
-  CODE_SIGNING_ALLOWED="NO"
+  CODE_SIGNING_ALLOWED="NO" \
+  ENABLE_DEBUG_DYLIB=NO
 
-NEW_BIN="$PWD/build/DerivedData/Build/Products/Debug-iphoneos/lara.app/lara"
+NEW_BIN="$PWD/build/DerivedData/Build/Products/Release-iphoneos/lara.app/lara"
 if [ ! -f "$NEW_BIN" ]; then
   echo "ERROR: binary not found at $NEW_BIN" >&2
   echo "Listing build products:"
-  find "$PWD/build/DerivedData/Build/Products/" -name "lara" -o -name "lara.app" 2>/dev/null
+  find "$PWD/build/DerivedData/Build/Products/" -name "lara" -o -name "lara.app" -o -name "*.dylib" 2>/dev/null
   exit 1
 fi
 
@@ -42,7 +43,7 @@ echo "[*] New binary: $NEW_SIZE bytes"
 if [ "$NEW_SIZE" -lt "$MIN_BINARY_SIZE" ]; then
   echo "ERROR: binary too small ($NEW_SIZE bytes, expected >$MIN_BINARY_SIZE)" >&2
   echo "Build likely failed. Checking for other products:"
-  find "$PWD/build/DerivedData/Build/Products/" -type f -name "lara" 2>/dev/null | while read f; do
+  find "$PWD/build/DerivedData/Build/Products/" -type f \( -name "lara" -o -name "lara.debug.dylib" \) 2>/dev/null | while read f; do
     echo "  $f: $(wc -c < "$f") bytes"
   done
   exit 1
